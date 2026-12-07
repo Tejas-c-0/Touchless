@@ -69,3 +69,36 @@ class CameraPanelTests(unittest.TestCase):
         with patch("desktop.foreground", return_value=(123, "A Short - YouTube - Edge")):
             execute(("short", "down"), mouse, "preview")
             mouse.press.assert_called_once_with("down")
+
+    def test_window_pages_refresh_and_selection(self):
+        self.panel.list_windows = Mock(return_value=[(f"Window {i}", i) for i in range(6)])
+        self.press("windows")
+        self.press("win_next")
+        self.assertEqual(self.press(("switch", 5)), ("switch", 5))
+        self.press("win_prev")
+        self.assertEqual(self.press(("switch", 0)), ("switch", 0))
+        self.panel.list_windows.return_value = []
+        self.press("windows")
+        self.assertIn("No windows found", [label for _, label, _ in self.panel.tiles()])
+        self.press("menu")
+        self.assertEqual(self.panel.section, "menu")
+
+    def test_restore_minimized_and_stale_window(self):
+        with patch("desktop.ctypes.windll.user32") as user:
+            user.IsWindow.return_value = False
+            self.assertIn("closed", execute(("switch", 101), Mock(), "preview"))
+            user.SetForegroundWindow.assert_not_called()
+            user.IsWindow.return_value = True
+            user.IsIconic.return_value = True
+            self.assertEqual(execute(("switch", 101), Mock(), "preview"), "Window selected")
+            self.assertEqual(user.ShowWindow.call_args.args[1], 9)
+            user.SetForegroundWindow.assert_called_once()
+
+    def test_media_keys(self):
+        mouse = Mock()
+        self.press("media")
+        for key in ("volumeup", "volumedown", "volumemute", "playpause"):
+            execute(self.press(("media", key)), mouse, "preview")
+            mouse.press.assert_called_with(key)
+        self.press("menu")
+        self.assertEqual(self.panel.section, "menu")

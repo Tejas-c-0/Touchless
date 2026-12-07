@@ -1,7 +1,11 @@
 """Gesture-operated keyboard and command panel. All geometry is normalized."""
 class Panel:
-    def __init__(self, apps):
+    def __init__(self, apps, list_windows=list):
         self.apps = apps
+        self.list_windows = list_windows
+        self.section = "menu"
+        self.windows = []
+        self.window_page = 0
         self.open = False
         self.keyboard = False
         self.query = ""
@@ -9,10 +13,22 @@ class Panel:
         self.pointer = None
 
     def rows(self):
+        if self.section == "media":
+            return [[("Volume -", ("media", "volumedown")), ("Volume +", ("media", "volumeup"))],
+                    [("Mute / unmute", ("media", "volumemute")), ("Play / pause", ("media", "playpause"))],
+                    [("Menu", "menu")]]
+        if self.section == "windows":
+            start = self.window_page
+            rows = [[(title, ("switch", hwnd))] for title, hwnd in self.windows[start:start+4]]
+            return (rows or [[("No windows found", "")]]) + [
+                [("Earlier", "win_prev" if start else ""),
+                 ("More", "win_next" if start + 4 < len(self.windows) else "")],
+                [("Refresh", "windows"), ("Menu", "menu")]]
         if not self.keyboard:
             return [[("Find app", "find"), ("Minimize", "minimize")],
                     [("YouTube", "youtube"), ("Shorts", "shorts")],
                     [("Prev Short", "prev"), ("Next Short", "next")],
+                    [("Windows", "windows"), ("Media", "media")],
                     [("Desktop pointer", "close")]]
         matches = [app for app in self.apps if self.query.casefold().strip() in app[0].casefold()]
         results = [(name, ("app", app_id)) for name, app_id in matches[self.page:self.page+2]]
@@ -50,10 +66,18 @@ class Panel:
     def select(self, key):
         if isinstance(key, tuple):
             return key
-        if key == "find":
+        if key == "windows":
+            self.windows = self.list_windows()
+            self.section, self.window_page = "windows", 0
+        elif key in ("win_prev", "win_next"):
+            self.window_page += 4 if key == "win_next" else -4
+        elif key == "media":
+            self.section = "media"
+        elif key == "find":
             self.keyboard, self.query, self.page = True, "", 0
         elif key == "menu":
             self.keyboard = False
+            self.section = "menu"
         elif key == "close":
             self.open, self.pointer = False, None
         elif key in ("more", "earlier"):

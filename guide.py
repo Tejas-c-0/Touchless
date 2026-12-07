@@ -36,6 +36,12 @@ def instructions(tracked, active, panel, exercise, calibrating, first_corner):
                     "target on the first try.", "Press R with the camera focused to play again.")
         return ("Hit the ring", "Point with your index finger. When the pointer is inside the target, "
                 "touch your thumb and index fingertips together.", "Separate them before aiming for the next ring.")
+    if panel and panel.open and panel.section == "windows":
+        return ("Switch windows", "Pinch the title of the window you want to bring forward. "
+                "A minimized window will reopen.", "Choose More for another page or Refresh to update the list.")
+    if panel and panel.open and panel.section == "media":
+        return ("Control sound", "Point at Volume + or Volume - and pinch once per step. "
+                "Mute silences the sound. Pinch it again to unmute.", "Play / pause controls the active media player.")
     if panel and panel.open and panel.keyboard:
         return ("Find an app", "Point at a letter until it lights up. Pinch once, then separate your "
                 "fingers. Repeat to spell part of an app name.", "Pinch a matching app name to launch it. Choose Menu to go back.")

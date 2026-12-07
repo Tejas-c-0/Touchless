@@ -25,6 +25,26 @@ def foreground():
     return hwnd, title.value
 
 
+def open_windows(camera_title):
+    """Snapshot ordinary visible top-level windows, including minimized ones."""
+    user = ctypes.windll.user32
+    windows = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def visit(handle, unused):
+        hwnd = wintypes.HWND(handle)
+        if not user.IsWindowVisible(hwnd) or user.GetWindowLongW(hwnd, -20) & 0x80:
+            return True
+        title = ctypes.create_unicode_buffer(1024)
+        user.GetWindowTextW(hwnd, title, len(title))
+        if title.value and title.value not in (camera_title, "Program Manager"):
+            windows.append((title.value, handle))
+        return True
+
+    user.EnumWindows(visit, 0)
+    return windows
+
+
 def pin_panel(title, enabled):
     """Keep the camera visible while leaving the selected app in focus."""
     user = ctypes.windll.user32
@@ -38,6 +58,17 @@ def pin_panel(title, enabled):
 
 def execute(command, mouse, window):
     kind, value = command
+    if kind == "media":
+        mouse.press(value)
+        return "Media key sent"
+    if kind == "switch":
+        user = ctypes.windll.user32
+        hwnd = wintypes.HWND(value)
+        if not user.IsWindow(hwnd) or not user.IsWindowVisible(hwnd):
+            return "Window closed. Choose Refresh."
+        if user.IsIconic(hwnd):
+            user.ShowWindow(hwnd, 9)  # SW_RESTORE
+        return "Window selected" if user.SetForegroundWindow(hwnd) else "Windows kept the current focus"
     if kind == "app":
         subprocess.Popen(["explorer.exe", "shell:AppsFolder\\" + value])
         return "Launch requested"

@@ -10,7 +10,7 @@ import subprocess
 
 from gestures import Controller, interpret
 from practice import Practice, Reach, load_reach, save_reach, target_radius
-from desktop import execute, installed_apps, pin_panel
+from desktop import execute, installed_apps, open_windows, pin_panel
 from panel import Panel
 from guide import claim_session, draw_guide, instructions
 
@@ -44,6 +44,7 @@ def run(args):
     mouse.FAILSAFE = True
     mouse.PAUSE = 0.01
     size = mouse.size()
+    window = "Touchless | Esc to stop"
     panel = None
     if not (args.practice or args.calibrate):
         try:
@@ -51,11 +52,10 @@ def run(args):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Windows app list unavailable: {error}")
             apps = []
-        panel = Panel(apps)
+        panel = Panel(apps, lambda: open_windows(window))
     stop = threading.Event()
     threading.Thread(target=watch_escape, args=(stop,), daemon=True).start()
     camera = cv2.VideoCapture(args.camera, cv2.CAP_DSHOW)
-    window = "Touchless | Esc to stop"
     profile = Path(os.environ["LOCALAPPDATA"]) / "Touchless" / f"reach-camera-{args.camera}.json"
     reach = load_reach(profile)
     control = Controller(reach)
@@ -97,7 +97,12 @@ def run(args):
                     pin_panel(window, panel.open)
                 if command:
                     try:
-                        last_event = execute(command, mouse, window) if live else f"Preview: {command[0]} {command[1]}"
+                        if live:
+                            last_event = execute(command, mouse, window)
+                        elif command[0] == "switch":
+                            last_event = "Preview: switch window"
+                        else:
+                            last_event = f"Preview: {command[0]} {command[1]}"
                     except OSError as error:
                         last_event = f"Action failed: {error}"
                     show_until = now + 2
