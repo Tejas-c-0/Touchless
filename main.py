@@ -12,6 +12,7 @@ from gestures import Controller, interpret
 from practice import Practice, Reach, load_reach, save_reach, target_radius
 from desktop import execute, installed_apps, pin_panel
 from panel import Panel
+from guide import claim_session, draw_guide, instructions
 
 
 def watch_escape(stop):
@@ -62,6 +63,8 @@ def run(args):
     exercise = Practice() if args.practice else None
     live = not (args.preview or args.practice or args.calibrate)
     last_event, show_until = "", 0
+    guide_started = guide_visible = False
+    guide_session = None
     try:
         if not camera.isOpened():
             camera.release()
@@ -136,10 +139,24 @@ def run(args):
                     for color, thickness in [((0, 0, 0), 4), ((255, 255, 255), 1)]:
                         cv2.putText(frame, line, origin, cv2.FONT_HERSHEY_SIMPLEX,
                                     0.56, color, thickness, cv2.LINE_AA)
+                if not guide_started:
+                    guide_session = claim_session(profile.parent / "beginner-guide")
+                    guide_visible = guide_session is not None
+                    guide_started = True
+                if guide_visible:
+                    tips = instructions(sample is not None, control.active, panel, exercise,
+                                        args.calibrate, first_corner)
+                    frame = draw_guide(cv2, frame, guide_session, tips, live)
+                else:
+                    for color, thickness in [((0, 0, 0), 3), ((255, 255, 255), 1)]:
+                        cv2.putText(frame, "H: beginner guide", (10, h-12), cv2.FONT_HERSHEY_SIMPLEX,
+                                    .5, color, thickness, cv2.LINE_AA)
                 cv2.imshow(window, frame)
                 key = cv2.waitKey(1) & 0xff
                 if key == 27 or stop.is_set() or cv2.getWindowProperty(window, cv2.WND_PROP_VISIBLE) < 1:
                     break
+                if key in (ord("h"), ord("H")):
+                    guide_visible = not guide_visible
                 if exercise and key in (ord("r"), ord("R")):
                     exercise = Practice()
                 if args.calibrate and key == 32 and sample and sample.pose == "point":

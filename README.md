@@ -4,6 +4,8 @@ Control the Windows primary display with one hand and a webcam. OpenCV mirrors t
 
 ## Set up and practice
 
+During your first five camera sessions a beginner guide appears beside the image. It tells you what to do next as your hand comes into view, control activates, or you open the menu or keyboard. Practice and calibration have their own hints. Live, preview, practice, and calibration share the same five-session count on this Windows account. A launch that never receives a camera frame does not count. From session six the guide starts hidden. Press **H** with the camera window focused to show or hide it on any session.
+
 Install 64-bit Python 3.12 with the Windows Python launcher. Extract the project, open PowerShell in the folder containing `main.py`, and run these commands. Package installation requires internet access.
 
 ```powershell
@@ -58,6 +60,6 @@ Run the automated tests from the project folder.
 .\.venv\Scripts\python.exe -m unittest -v
 ```
 
-Fifteen tests passed on Windows with Python 3.12.7. They cover gesture geometry, toggle holds, tracking loss, smoothing, click rearming and cooldown, scroll direction and rate, Back, Escape signaling, desktop command mapping, personal reach profiles, practice scoring, camera keyboard search, panel command routing, and menu holds at simulated frame rates from 8 to 60 FPS. A camera smoke test processed eight 640 x 480 frames from the HP True Vision FHD Camera in preview mode. A separate blank-frame check returned no detected hands. A second preview test used 31 real camera frames with synthetic poses to open the menu and select Shorts once, with desktop input disabled.
+Nineteen tests passed on Windows with Python 3.12.7. They cover gesture geometry, toggle holds, tracking loss, smoothing, click rearming and cooldown, scroll direction and rate, Back, Escape signaling, desktop command mapping, personal reach profiles, practice scoring, camera keyboard search, panel command routing, and menu holds at simulated frame rates from 8 to 60 FPS. Guide tests cover the five-session limit, simultaneous launches, contextual prompts, and camera image layout. A webcam preview check toggled the sidebar on, off, and on again with isolated session history. A camera smoke test processed eight 640 x 480 frames from the HP True Vision FHD Camera in preview mode. A separate blank-frame check returned no detected hands. A second preview test used 31 real camera frames with synthetic poses to open the menu and select Shorts once, with desktop input disabled.
 
 The camera smoke test suppressed the display and desktop actions. Human gesture accuracy, perceived lag, physical Escape with another window focused, and real clicks or scrolling in applications still need a hands-on check.
