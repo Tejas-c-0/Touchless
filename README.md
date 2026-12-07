@@ -22,6 +22,15 @@ Press **Esc** to exit. To use the gestures on the desktop, run the following com
 
 ## Controls
 
+### Camera keyboard, windows, and YouTube Shorts
+
+Start in preview or live mode and activate with your palm. Hold up **index and little finger together** for 0.8 seconds with middle and ring fingers curled. The menu appears inside the camera window and stays visible above other apps. Move it to one side if needed. Point to highlight a button, then pinch once. While the menu is open, pointing moves the menu cursor and pinching selects a tile. Use **Desktop pointer** or repeat the menu gesture to return to ordinary mouse control.
+
+- **Find app** opens a camera keyboard. Pinch letters to filter the Windows Start menu, then pinch a matching app name to launch it. **More** and **Earlier** page through results. An empty search lists all registered apps. Newly installed apps appear after restarting Touchless.
+- **Minimize** minimizes the focused application. To choose a window, use the desktop pointer to click that app first, then reopen the panel by gesture. The camera window itself is excluded.
+- **YouTube** opens the home page in your default browser. **Shorts** opens the Shorts feed. Once the feed is focused, pinch **Next Short** to skip or **Prev Short** to go back. The buttons send Down or Up to the foreground window when its title includes YouTube. If a search box is focused, click the video area first using desktop pointer mode.
+- **Preview rehearsal** lets you use the full keyboard and menu and see which command a pinch would issue. Start live mode when you want the buttons to affect Windows. Practice and calibration retain their separate workflows.
+
 ### Personal reach and target practice
 
 Run `.\.venv\Scripts\python.exe main.py --calibrate` to set how far you need to move your hand. With the camera window focused, point at the top-left of your comfortable reach and press Space. Repeat at the bottom-right. These two points now span the whole primary display. The app stores the four coordinates locally in `%LOCALAPPDATA%\Touchless\reach-camera-0.json` (one file per camera index). Press Esc before the second capture to cancel, rerun to recalibrate, or delete the file to restore defaults.
@@ -49,6 +58,6 @@ Run the automated tests from the project folder.
 .\.venv\Scripts\python.exe -m unittest -v
 ```
 
-Eleven tests passed on Windows with Python 3.12.7. They cover gesture geometry, toggle holds, tracking loss, smoothing, click rearming and cooldown, scroll direction and rate, Back, Escape signaling, desktop command mapping, personal reach profiles, and practice scoring. A camera smoke test processed eight 640 x 480 frames from the HP True Vision FHD Camera in preview mode. A separate blank-frame check returned no detected hands.
+Fifteen tests passed on Windows with Python 3.12.7. They cover gesture geometry, toggle holds, tracking loss, smoothing, click rearming and cooldown, scroll direction and rate, Back, Escape signaling, desktop command mapping, personal reach profiles, practice scoring, camera keyboard search, panel command routing, and menu holds at simulated frame rates from 8 to 60 FPS. A camera smoke test processed eight 640 x 480 frames from the HP True Vision FHD Camera in preview mode. A separate blank-frame check returned no detected hands. A second preview test used 31 real camera frames with synthetic poses to open the menu and select Shorts once, with desktop input disabled.
 
 The camera smoke test suppressed the display and desktop actions. Human gesture accuracy, perceived lag, physical Escape with another window focused, and real clicks or scrolling in applications still need a hands-on check.

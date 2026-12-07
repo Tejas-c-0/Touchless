@@ -21,7 +21,8 @@ def interpret(points, width, height):
         return None
     fingers = tuple(p[t][1] < p[t - 2][1] - 0.12 * span for t in (8, 12, 16, 20))
     poses = {(True, True, True, True): "palm", (True, True, True, False): "scroll",
-             (True, True, False, False): "back", (True, False, False, False): "point"}
+             (True, True, False, False): "back", (True, False, False, False): "point",
+             (True, False, False, True): "panel"}
     pose = poses.get(fingers, "rest")
     pinch = dist(p[4], p[8]) / span
     # The index may curl during a pinch. A preceding point must arm the click.
@@ -64,6 +65,9 @@ class Controller:
             self.fired = True
         if not self.active:
             return None
+        if self.pose == "panel" and held >= 0.8 and not self.fired:
+            self.fired = True
+            return ("panel",)
         if self.pose == "point":
             if hand.pinch >= 0.50:
                 self.click_armed = True

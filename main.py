@@ -6,9 +6,12 @@ import sys
 from pathlib import Path
 import threading
 import time
+import subprocess
 
 from gestures import Controller, interpret
 from practice import Practice, Reach, load_reach, save_reach, target_radius
+from desktop import execute, installed_apps, pin_panel
+from panel import Panel
 
 
 def watch_escape(stop):
@@ -40,6 +43,14 @@ def run(args):
     mouse.FAILSAFE = True
     mouse.PAUSE = 0.01
     size = mouse.size()
+    panel = None
+    if not (args.practice or args.calibrate):
+        try:
+            apps = installed_apps()
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"Windows app list unavailable: {error}")
+            apps = []
+        panel = Panel(apps)
     stop = threading.Event()
     threading.Thread(target=watch_escape, args=(stop,), daemon=True).start()
     camera = cv2.VideoCapture(args.camera, cv2.CAP_DSHOW)
@@ -77,7 +88,17 @@ def run(args):
                 action = None if args.calibrate else control.update(sample, now)
                 if stop.is_set():
                     break
-                if action:
+                was_open = bool(panel and panel.open)
+                command = panel.handle(action, control.active) if panel else None
+                if panel and panel.open != was_open:
+                    pin_panel(window, panel.open)
+                if command:
+                    try:
+                        last_event = execute(command, mouse, window) if live else f"Preview: {command[0]} {command[1]}"
+                    except OSError as error:
+                        last_event = f"Action failed: {error}"
+                    show_until = now + 2
+                if action and not was_open and action[0] != "panel":
                     if live:
                         dispatch(mouse, action, size)
                     if action[0] == "move":
@@ -88,6 +109,13 @@ def run(args):
                 mode = "LIVE" if live else "PREVIEW"
                 pose = sample.pose if sample else "no hand"
                 lines = [f"{mode} | {status} | {pose}", "Hold open palm to toggle | Esc exits"]
+                if panel:
+                    if panel.open:
+                        panel.draw(cv2, frame)
+                        lines[1] = ("Find app: " + panel.query if panel.keyboard
+                                    else "Point at a button, then pinch")
+                    else:
+                        lines.append("Menu: hold index + pinky up")
                 if exercise:
                     exercise.update(action, control.active, reach, w, h)
                     if exercise.target:
